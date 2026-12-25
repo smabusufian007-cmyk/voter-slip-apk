@@ -194,23 +194,15 @@ class _VoterSlipHomePageState extends State<VoterSlipHomePage> {
                   icon: const Icon(Icons.upload_file),
                   label: const Text('CSV লোড'),
                 ),
-                ElevatedButton.icon(
-                  onPressed: _scanBluetooth,
-                  icon: const Icon(Icons.bluetooth_searching),
-                  label: const Text('প্রিন্টার খুঁজুন'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: _selectedMac == null ? null : _connectPrinter,
-                  icon: const Icon(Icons.link),
-                  label: Text(_isConnected ? 'কানেক্টেড' : 'কানেক্ট'),
-                ),
-                            ],
-            ),
+                              ElevatedButton.icon(
+                onPressed: _selectedMac == null ? null : _connectPrinter,
+                icon: const Icon(Icons.link),
+                label: Text(_isConnected ? 'কানেক্টেড' : 'কানেক্ট'),
+              ),
+            ],
           ),
-        ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
-
-            
