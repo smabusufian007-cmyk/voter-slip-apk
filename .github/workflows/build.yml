@@ -7,8 +7,8 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    steps:
+        runs-on: ubuntu-22.04
+steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -30,7 +30,7 @@ jobs:
             flutter create . --org com.nsc.voterslip --project-name voter_slip_app
           fi
 
-      - name: Repair Android SDK 35 (fix corrupt android.jar)
+      -       - name: Repair Android SDK 35 (fix corrupt android.jar)
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           SDKMANAGER=""
@@ -56,7 +56,8 @@ jobs:
 
           rm -rf "$SDK_ROOT/platforms/android-35"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-35" "build-tools;34.0.0"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-35" "build-tools;35.0.0"
+
 
       - name: Fix Kotlin Gradle Plugin & Android SDK versions
         run: |
