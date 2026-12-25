@@ -1,0 +1,81 @@
+name: Build Offline APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: Create Android project files if missing
+        run: flutter create . --org com.voterapp --project-name voter_slip_app
+
+      - name: Fix Kotlin Gradle Plugin & Android SDK versions
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          import re
+
+          settings = Path("android/settings.gradle")
+          if settings.exists():
+              txt = settings.read_text(encoding="utf-8")
+              txt = re.sub(r'id\("org\.jetbrains\.kotlin\.android"\)\s+version\s+"[^"]+"', 'id("org.jetbrains.kotlin.android") version "2.0.21"', txt)
+              settings.write_text(txt, encoding="utf-8")
+
+          build_gradle = Path("android/build.gradle")
+          if build_gradle.exists():
+              txt = build_gradle.read_text(encoding="utf-8")
+              txt = re.sub(r"ext\.kotlin_version\s*=\s*'[^']+'", "ext.kotlin_version = '2.0.21'", txt)
+              txt = re.sub(r"org\.jetbrains\.kotlin:kotlin-gradle-plugin:[^'\"\s]+", "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21", txt)
+              build_gradle.write_text(txt, encoding="utf-8")
+
+          app_gradle = Path("android/app/build.gradle")
+          if app_gradle.exists():
+              txt = app_gradle.read_text(encoding="utf-8")
+              txt = re.sub(r"compileSdk\s*=?\s*(flutter\.compileSdkVersion|\d+)", "compileSdk = 35", txt)
+              txt = re.sub(r"targetSdk\s*=?\s*(flutter\.targetSdkVersion|\d+)", "targetSdk = 35", txt)
+              app_gradle.write_text(txt, encoding="utf-8")
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              txt = manifest.read_text(encoding="utf-8")
+              perms = [
+                  '<uses-permission android:name="android.permission.BLUETOOTH" />',
+                  '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />',
+                  '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
+                  '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+              ]
+              for p in perms:
+                  if p not in txt:
+                      txt = txt.replace("<application", "\n    " + p + "\n\n    <application", 1)
+              manifest.write_text(txt, encoding="utf-8")
+          EOF
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: voter-slip-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
