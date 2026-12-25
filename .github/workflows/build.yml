@@ -30,10 +30,11 @@ jobs:
             flutter create . --org com.nsc.voterslip --project-name voter_slip_app
           fi
 
-      - name: Install Android SDK 34
-        run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+      - name: Setup Android SDK 34
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
 
       - name: Fix Kotlin Gradle Plugin & Android SDK versions
         run: |
@@ -93,4 +94,3 @@ jobs:
         with:
           name: voter-slip-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-
