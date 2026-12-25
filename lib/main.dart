@@ -99,9 +99,8 @@ class _VoterSlipHomePageState extends State<VoterSlipHomePage> {
 
   Future<void> _scanBluetooth() async {
     try {
-      final hasPerm = await PrintBluetoothThermal.permissionBluetooth;
       final isEnabled = await PrintBluetoothThermal.bluetoothEnabled;
-      if (!hasPerm || !isEnabled) {
+      if (!isEnabled) {
         setState(() => _status = 'Bluetooth চালু করুন ও অনুমতি দিন।');
         return;
       }
@@ -206,64 +205,4 @@ class _VoterSlipHomePageState extends State<VoterSlipHomePage> {
                   label: Text(_isConnected ? 'কানেক্টেড' : 'কানেক্ট'),
                 ),
               ],
-            ),
-            if (_devices.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: _selectedMac,
-                items: _devices
-                    .map(
-                      (d) => DropdownMenuItem(
-                        value: d.macAdress,
-                        child: Text('${d.name} (${d.macAdress})'),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (val) => setState(() => _selectedMac = val),
-                decoration: const InputDecoration(
-                  labelText: 'Bluetooth প্রিন্টার',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-            TextField(
-              controller: _searchController,
-              onChanged: _filterVoters,
-              decoration: const InputDecoration(
-                labelText: 'ভোটার খুঁজুন (নাম / ভোটার নং)',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(_status, style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-            const SizedBox(height: 6),
-            Expanded(
-              child: _filteredVoters.isEmpty
-                  ? const Center(child: Text('কোনো ভোটার ডেটা নেই'))
-                  : ListView.builder(
-                      itemCount: _filteredVoters.length,
-                      itemBuilder: (context, index) {
-                        final row = _filteredVoters[index];
-                        return Card(
-                          child: ListTile(
-                            title: Text(row.join(' | ')),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.print),
-                              onPressed: () => _printSlip(row),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+            
