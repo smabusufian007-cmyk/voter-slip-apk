@@ -206,3 +206,4 @@ class _VoterSlipHomePageState extends State<VoterSlipHomePage> {
     ),
   );
 }
+}
