@@ -204,5 +204,13 @@ class _VoterSlipHomePageState extends State<VoterSlipHomePage> {
                   icon: const Icon(Icons.link),
                   label: Text(_isConnected ? 'কানেক্টেড' : 'কানেক্ট'),
                 ),
-              ],
+                            ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
             
